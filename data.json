@@ -1,0 +1,81 @@
+{
+  "appVersion": "1.0.0",
+  "transactions": [],
+  "categories": [
+    {
+      "id": "food",
+      "name": "Makanan & Minuman",
+      "type": "expense",
+      "icon": "🍽️",
+      "budget": 500000,
+      "color": "#FFB3BA"
+    },
+    {
+      "id": "transport",
+      "name": "Transportasi",
+      "type": "expense",
+      "icon": "🚗",
+      "budget": 300000,
+      "color": "#BAFFC9"
+    },
+    {
+      "id": "entertainment",
+      "name": "Hiburan",
+      "type": "expense",
+      "icon": "🎬",
+      "budget": 200000,
+      "color": "#BAE1FF"
+    },
+    {
+      "id": "utilities",
+      "name": "Tagihan & Listrik",
+      "type": "expense",
+      "icon": "💡",
+      "budget": 400000,
+      "color": "#FFFFBA"
+    },
+    {
+      "id": "health",
+      "name": "Kesehatan",
+      "type": "expense",
+      "icon": "⚕️",
+      "budget": 250000,
+      "color": "#FFD9BA"
+    },
+    {
+      "id": "shopping",
+      "name": "Belanja",
+      "type": "expense",
+      "icon": "🛍️",
+      "budget": 300000,
+      "color": "#E0BBE4"
+    },
+    {
+      "id": "salary",
+      "name": "Gaji",
+      "type": "income",
+      "icon": "💰",
+      "color": "#90EE90"
+    },
+    {
+      "id": "freelance",
+      "name": "Freelance",
+      "type": "income",
+      "icon": "💻",
+      "color": "#87CEEB"
+    },
+    {
+      "id": "investment",
+      "name": "Investasi",
+      "type": "income",
+      "icon": "📈",
+      "color": "#FFD700"
+    }
+  ],
+  "settings": {
+    "darkMode": false,
+    "currency": "IDR",
+    "savingsTarget": 10000000,
+    "dateFormat": "DD/MM/YYYY"
+  }
+}

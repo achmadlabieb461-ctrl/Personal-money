@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pengeluaran - Manajemen Keuangan</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <div class="header-left">
+                    <h1 class="app-title">💰 Keuangan Saya</h1>
+                    <p class="app-subtitle">Kelola Pengeluaran</p>
+                </div>
+                <button class="theme-toggle" id="themeToggle" title="Toggle Dark Mode">
+                    <i class="fas fa-moon"></i>
+                </button>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Form Section -->
+            <section class="form-section">
+                <div class="form-card">
+                    <h2 class="form-title">Tambah Pengeluaran Baru</h2>
+                    
+                    <form id="expenseForm" class="form">
+                        <!-- Date Input -->
+                        <div class="form-group">
+                            <label for="expenseDate">Tanggal</label>
+                            <input type="date" id="expenseDate" required>
+                        </div>
+
+                        <!-- Category Select -->
+                        <div class="form-group">
+                            <label for="expenseCategory">Kategori</label>
+                            <select id="expenseCategory" required>
+                                <option value="">Pilih Kategori</option>
+                            </select>
+                        </div>
+
+                        <!-- Description -->
+                        <div class="form-group">
+                            <label for="expenseDescription">Deskripsi</label>
+                            <input type="text" id="expenseDescription" placeholder="Contoh: Makan di restoran" required>
+                        </div>
+
+                        <!-- Amount -->
+                        <div class="form-group">
+                            <label for="expenseAmount">Jumlah (Rp)</label>
+                            <div class="amount-input-wrapper">
+                                <span class="currency-prefix">Rp</span>
+                                <input type="number" id="expenseAmount" placeholder="0" min="0" required>
+                            </div>
+                            <small class="formatted-display" id="amountDisplay">Rp 0</small>
+                        </div>
+
+                        <!-- Submit Button -->
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-plus"></i> Tambah Pengeluaran
+                        </button>
+                    </form>
+                </div>
+            </section>
+
+            <!-- Category Budget Status -->
+            <section class="budget-status-section">
+                <h3>Status Budget Kategori</h3>
+                <div class="budget-cards" id="budgetCards"></div>
+            </section>
+
+            <!-- Expense List Section -->
+            <section class="list-section">
+                <div class="section-header">
+                    <h2>Daftar Pengeluaran</h2>
+                    <div class="filter-controls">
+                        <input type="month" id="expenseFilter" class="filter-input" title="Filter berdasarkan bulan">
+                    </div>
+                </div>
+
+                <!-- Summary Stats -->
+                <div class="summary-stats">
+                    <div class="stat">
+                        <p class="stat-label">Total Bulan Ini</p>
+                        <p class="stat-value" id="monthlyExpenseTotal">Rp 0</p>
+                    </div>
+                    <div class="stat">
+                        <p class="stat-label">Jumlah Transaksi</p>
+                        <p class="stat-value" id="expenseCount">0</p>
+                    </div>
+                </div>
+
+                <!-- Expense List -->
+                <div class="items-list" id="expenseList">
+                    <div class="empty-state">
+                        <i class="fas fa-inbox"></i>
+                        <p>Belum ada pengeluaran</p>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Bottom Navigation -->
+    <nav class="bottom-nav">
+        <a href="index.html" class="nav-item" data-page="dashboard">
+            <i class="fas fa-home"></i>
+            <span>Dashboard</span>
+        </a>
+        <a href="income.html" class="nav-item" data-page="income">
+            <i class="fas fa-arrow-down"></i>
+            <span>Pemasukan</span>
+        </a>
+        <a href="expenses.html" class="nav-item active" data-page="expenses">
+            <i class="fas fa-arrow-up"></i>
+            <span>Pengeluaran</span>
+        </a>
+        <a href="statistics.html" class="nav-item" data-page="statistics">
+            <i class="fas fa-chart-bar"></i>
+            <span>Statistik</span>
+        </a>
+        <a href="settings.html" class="nav-item" data-page="settings">
+            <i class="fas fa-cog"></i>
+            <span>Pengaturan</span>
+        </a>
+    </nav>
+
+    <!-- Notification Container -->
+    <div class="notification-container"></div>
+
+    <!-- Edit Modal -->
+    <div class="modal" id="editModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Edit Pengeluaran</h3>
+                <button class="modal-close">&times;</button>
+            </div>
+            <form id="editForm" class="form">
+                <input type="hidden" id="editId">
+                
+                <div class="form-group">
+                    <label for="editDate">Tanggal</label>
+                    <input type="date" id="editDate" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="editCategory">Kategori</label>
+                    <select id="editCategory" required></select>
+                </div>
+
+                <div class="form-group">
+                    <label for="editDescription">Deskripsi</label>
+                    <input type="text" id="editDescription" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="editAmount">Jumlah (Rp)</label>
+                    <div class="amount-input-wrapper">
+                        <span class="currency-prefix">Rp</span>
+                        <input type="number" id="editAmount" min="0" required>
+                    </div>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-primary">Simpan Perubahan</button>
+                    <button type="button" class="btn btn-secondary" data-action="close-modal">Batal</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+    <script>
+        let allExpenses = [];
+
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeExpenses();
+            loadExpenseCategories();
+            setDefaultDate();
+            setupFormListeners();
+        });
+
+        function initializeExpenses() {
+            loadExpenses();
+            setupFilterListener();
+        }
+
+        function setDefaultDate() {
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('expenseDate').value = today;
+        }
+
+        function loadExpenseCategories() {
+            const data = JSON.parse(localStorage.getItem('financeData')) || { categories: [] };
+            const expenseCategories = data.categories.filter(c => c.type === 'expense');
+            
+            const selects = [document.getElementById('expenseCategory'), document.getElementById('editCategory')];
+            
+            selects.forEach(select => {
+                select.innerHTML = '<option value="">Pilih Kategori</option>';
+                expenseCategories.forEach(cat => {
+                    const option = document.createElement('option');
+                    option.value = cat.id;
+                    option.textContent = `${cat.icon} ${cat.name}`;
+                    select.appendChild(option);
+                });
+            });
+        }
+
+        function setupFormListeners() {
+            // Amount formatter
+            document.getElementById('expenseAmount').addEventListener('input', function() {
+                const display = document.getElementById('amountDisplay');
+                display.textContent = 'Rp ' + parseInt(this.value || 0).toLocaleString('id-ID');
+            });
+
+            // Form submission
+            document.getElementById('expenseForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                addExpense();
+            });
+
+            // Edit form
+            document.getElementById('editForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                updateExpense();
+            });
+
+            // Modal close
+            document.querySelectorAll('[data-action="close-modal"]').forEach(btn => {
+                btn.addEventListener('click', closeModal);
+            });
+
+            document.querySelector('.modal-close').addEventListener('click', closeModal);
+        }
+
+        function addExpense() {
+            const date = document.getElementById('expenseDate').value;
+            const category = document.getElementById('expenseCategory').value;
+            const description = document.getElementById('expenseDescription').value;
+            const amount = parseInt(document.getElementById('expenseAmount').value);
+
+            if (!date || !category || !description || !amount) {
+                showNotification('Harap isi semua field', 'error');
+                return;
+            }
+
+            const data = JSON.parse(localStorage.getItem('financeData')) || { transactions: [] };
+            
+            // Check budget
+            const selectedCategory = data.categories.find(c => c.id === category);
+            const monthExpenses = data.transactions.filter(t => {
+                if (t.type !== 'expense' || t.category !== category) return false;
+                const tDate = new Date(t.date);
+                const now = new Date(date);
+                return tDate.getMonth() === now.getMonth() && tDate.getFullYear() === now.getFullYear();
+            });
+            
+            const currentMonthTotal = monthExpenses.reduce((sum, t) => sum + t.amount, 0);
+            
+            if (selectedCategory && selectedCategory.budget && (currentMonthTotal + amount) > selectedCategory.budget) {
+                const exceeded = (currentMonthTotal + amount) - selectedCategory.budget;
+                showNotification(
+                    `⚠️ Budget ${selectedCategory.name} akan terlampaui Rp ${exceeded.toLocaleString('id-ID')}`,
+                    'warning'
+                );
+            }
+
+            // Check if balance becomes negative
+            const income = data.transactions.filter(t => t.type === 'income').reduce((sum, t) => sum + t.amount, 0);
+            const expenses = data.transactions.filter(t => t.type === 'expense').reduce((sum, t) => sum + t.amount, 0);
+            
+            if ((income - expenses - amount) < 0) {
+                showNotification(
+                    '⚠️ Saldo Anda akan menjadi negatif!',
+                    'warning'
+                );
+            }
+
+            const newExpense = {
+                id: Date.now(),
+                date,
+                category,
+                description,
+                amount,
+                type: 'expense'
+            };
+
+            data.transactions.push(newExpense);
+            localStorage.setItem('financeData', JSON.stringify(data));
+
+            showNotification('Pengeluaran berhasil ditambahkan', 'success');
+            document.getElementById('expenseForm').reset();
+            setDefaultDate();
+            loadExpenses();
+        }
+
+        function loadExpenses() {
+            const data = JSON.parse(localStorage.getItem('financeData')) || { transactions: [] };
+            allExpenses = data.transactions.filter(t => t.type === 'expense');
+            displayExpenses(allExpenses);
+            updateStats(allExpenses);
+            updateBudgetStatus(data);
+        }
+
+        function displayExpenses(expenses) {
+            const container = document.getElementById('expenseList');
+            
+            if (expenses.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-inbox"></i>
+                        <p>Belum ada pengeluaran</p>
+                    </div>
+                `;
+                return;
+            }
+
+            const sorted = [...expenses].sort((a, b) => new Date(b.date) - new Date(a.date));
+
+            container.innerHTML = sorted.map(expense => {
+                const date = new Date(expense.date);
+                const data = JSON.parse(localStorage.getItem('financeData')) || { categories: [] };
+                const category = data.categories.find(c => c.id === expense.category);
+
+                return `
+                    <div class="item-card expense-item">
+                        <div class="item-header">
+                            <div class="item-info">
+                                <span class="item-category">${category ? category.icon : '💸'} ${expense.category}</span>
+                                <p class="item-description">${expense.description}</p>
+                            </div>
+                            <div class="item-actions">
+                                <button class="btn-action edit-btn" onclick="openEditModal('${expense.id}')">
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                                <button class="btn-action delete-btn" onclick="deleteExpense('${expense.id}')">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="item-footer">
+                            <span class="item-date">${date.toLocaleDateString('id-ID')}</span>
+                            <span class="item-amount expense">-Rp ${expense.amount.toLocaleString('id-ID')}</span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function updateStats(expenses) {
+            const now = new Date();
+            const currentMonth = expenses.filter(e => {
+                const eDate = new Date(e.date);
+                return eDate.getMonth() === now.getMonth() && eDate.getFullYear() === now.getFullYear();
+            });
+
+            const total = currentMonth.reduce((sum, e) => sum + e.amount, 0);
+            document.getElementById('monthlyExpenseTotal').textContent = 'Rp ' + total.toLocaleString('id-ID');
+            document.getElementById('expenseCount').textContent = currentMonth.length;
+        }
+
+        function updateBudgetStatus(data) {
+            const container = document.getElementById('budgetCards');
+            const expenseCategories = data.categories.filter(c => c.type === 'expense');
+            const now = new Date();
+
+            container.innerHTML = expenseCategories.map(cat => {
+                const monthExpenses = data.transactions.filter(t => {
+                    if (t.type !== 'expense' || t.category !== cat.id) return false;
+                    const tDate = new Date(t.date);
+                    return tDate.getMonth() === now.getMonth() && tDate.getFullYear() === now.getFullYear();
+                });
+
+                const total = monthExpenses.reduce((sum, t) => sum + t.amount, 0);
+                const budget = cat.budget || 0;
+                const percentage = budget > 0 ? (total / budget) * 100 : 0;
+                const isExceeded = percentage > 100;
+
+                return `
+                    <div class="budget-card ${isExceeded ? 'exceeded' : ''}">
+                        <div class="budget-header">
+                            <span class="budget-name">${cat.icon} ${cat.name}</span>
+                            <span class="budget-percentage ${isExceeded ? 'exceeded' : ''}">${Math.round(percentage)}%</span>
+                        </div>
+                        <div class="budget-bar">
+                            <div class="budget-fill" style="width: ${Math.min(percentage, 100)}%; background-color: ${cat.color};"></div>
+                        </div>
+                        <div class="budget-text">
+                            <small>Rp ${total.toLocaleString('id-ID')} / Rp ${budget.toLocaleString('id-ID')}</small>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function setupFilterListener() {
+            document.getElementById('expenseFilter').addEventListener('change', function(e) {
+                if (!e.target.value) {
+                    displayExpenses(allExpenses);
+                    return;
+                }
+
+                const [year, month] = e.target.value.split('-');
+                const filtered = allExpenses.filter(e => {
+                    const date = new Date(e.date);
+                    return date.getFullYear() == year && (date.getMonth() + 1) == month;
+                });
+                displayExpenses(filtered);
+            });
+        }
+
+        function openEditModal(id) {
+            const expense = allExpenses.find(e => e.id == id);
+            if (!expense) return;
+
+            document.getElementById('editId').value = expense.id;
+            document.getElementById('editDate').value = expense.date;
+            document.getElementById('editCategory').value = expense.category;
+            document.getElementById('editDescription').value = expense.description;
+            document.getElementById('editAmount').value = expense.amount;
+
+            document.getElementById('editModal').classList.add('active');
+        }
+
+        function updateExpense() {
+            const id = document.getElementById('editId').value;
+            const data = JSON.parse(localStorage.getItem('financeData')) || { transactions: [] };
+            
+            const index = data.transactions.findIndex(t => t.id == id);
+            if (index === -1) return;
+
+            data.transactions[index] = {
+                ...data.transactions[index],
+                date: document.getElementById('editDate').value,
+                category: document.getElementById('editCategory').value,
+                description: document.getElementById('editDescription').value,
+                amount: parseInt(document.getElementById('editAmount').value)
+            };
+
+            localStorage.setItem('financeData', JSON.stringify(data));
+            showNotification('Pengeluaran berhasil diperbarui', 'success');
+            closeModal();
+            loadExpenses();
+        }
+
+        function deleteExpense(id) {
+            if (!confirm('Apakah Anda yakin ingin menghapus pengeluaran ini?')) return;
+
+            const data = JSON.parse(localStorage.getItem('financeData')) || { transactions: [] };
+            data.transactions = data.transactions.filter(t => t.id != id);
+            localStorage.setItem('financeData', JSON.stringify(data));
+
+            showNotification('Pengeluaran berhasil dihapus', 'success');
+            loadExpenses();
+        }
+
+        function closeModal() {
+            document.getElementById('editModal').classList.remove('active');
+        }
+
+        function showNotification(message, type = 'info') {
+            const container = document.querySelector('.notification-container');
+            const notification = document.createElement('div');
+            notification.className = `notification ${type}`;
+            notification.innerHTML = `
+                <i class="fas fa-${type === 'success' ? 'check-circle' : type === 'error' ? 'exclamation-circle' : 'exclamation-triangle'}"></i>
+                <span>${message}</span>
+            `;
+            container.appendChild(notification);
+
+            setTimeout(() => notification.remove(), 4000);
+        }
+    </script>
+    
+    <script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js')
+        .then(reg => console.log('Service Worker terdaftar!'))
+        .catch(err => console.log('Gagal mendaftarkan SW:', err));
+    });
+  }
+</script>
+
+    
+</body>
+</html>

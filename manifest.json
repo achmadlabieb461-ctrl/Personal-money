@@ -1,0 +1,29 @@
+{
+  "name": "Make Money App",
+  "short_name": "discipline Money",
+  "description": "Aplikasi untuk mengelola keuangan dan penghasilan.",
+  "start_url": "index.html",
+  "display": "standalone",
+  "background_color": "#2ecc71",
+  "theme_color": "#2ecc71",
+  "icons": [
+    {
+      "src": "money.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "money.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "money.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable" 
+    }
+  ]
+}

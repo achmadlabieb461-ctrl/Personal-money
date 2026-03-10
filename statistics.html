@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Statistik - Manajemen Keuangan</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <div class="header-left">
+                    <h1 class="app-title">💰 Keuangan Saya</h1>
+                    <p class="app-subtitle">Analisis & Statistik</p>
+                </div>
+                <button class="theme-toggle" id="themeToggle" title="Toggle Dark Mode">
+                    <i class="fas fa-moon"></i>
+                </button>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Filter Controls -->
+            <section class="filter-section">
+                <div class="filter-group">
+                    <label for="statisticsMonth">Pilih Bulan</label>
+                    <input type="month" id="statisticsMonth" class="filter-input">
+                </div>
+            </section>
+
+            <!-- Charts Container -->
+            <section class="charts-section">
+                <!-- Balance Trend Chart -->
+                <div class="chart-card">
+                    <h3>📈 Tren Saldo (Last 12 Months)</h3>
+                    <div class="chart-container">
+                        <canvas id="balanceTrendChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Income vs Expenses Chart -->
+                <div class="chart-card">
+                    <h3>💰 Pemasukan vs Pengeluaran</h3>
+                    <div class="chart-container">
+                        <canvas id="incomeExpenseChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Expense Distribution Chart -->
+                <div class="chart-card">
+                    <h3>📊 Distribusi Pengeluaran</h3>
+                    <div class="chart-container">
+                        <canvas id="expenseDistributionChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Income Distribution Chart -->
+                <div class="chart-card">
+                    <h3>💸 Distribusi Pemasukan</h3>
+                    <div class="chart-container">
+                        <canvas id="incomeDistributionChart"></canvas>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Summary Statistics -->
+            <section class="summary-section">
+                <h2>Ringkasan Statistik</h2>
+                <div class="summary-grid" id="summaryGrid"></div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Bottom Navigation -->
+    <nav class="bottom-nav">
+        <a href="index.html" class="nav-item" data-page="dashboard">
+            <i class="fas fa-home"></i>
+            <span>Dashboard</span>
+        </a>
+        <a href="income.html" class="nav-item" data-page="income">
+            <i class="fas fa-arrow-down"></i>
+            <span>Pemasukan</span>
+        </a>
+        <a href="expenses.html" class="nav-item" data-page="expenses">
+            <i class="fas fa-arrow-up"></i>
+            <span>Pengeluaran</span>
+        </a>
+        <a href="statistics.html" class="nav-item active" data-page="statistics">
+            <i class="fas fa-chart-bar"></i>
+            <span>Statistik</span>
+        </a>
+        <a href="settings.html" class="nav-item" data-page="settings">
+            <i class="fas fa-cog"></i>
+            <span>Pengaturan</span>
+        </a>
+    </nav>
+
+    <!-- Notification Container -->
+    <div class="notification-container"></div>
+
+    <script src="script.js"></script>
+    <script>
+        let charts = {};
+        let allTransactions = [];
+
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeStatistics();
+            setupFilterListener();
+            setDefaultMonth();
+        });
+
+        function setDefaultMonth() {
+            const now = new Date();
+            const year = now.getFullYear();
+            const month = String(now.getMonth() + 1).padStart(2, '0');
+            document.getElementById('statisticsMonth').value = `${year}-${month}`;
+            updateCharts();
+        }
+
+        function initializeStatistics() {
+            const data = JSON.parse(localStorage.getItem('financeData')) || { transactions: [] };
+            allTransactions = data.transactions || [];
+            initCharts();
+        }
+
+        function initCharts() {
+            // Initialize empty charts
+            const chartConfigs = {
+                balanceTrendChart: 'line',
+                incomeExpenseChart: 'bar',
+                expenseDistributionChart: 'doughnut',
+                incomeDistributionChart: 'doughnut'
+            };
+
+            Object.entries(chartConfigs).forEach(([id, type]) => {
+                const ctx = document.getElementById(id).getContext('2d');
+                charts[id] = new Chart(ctx, {
+                    type: type,
+                    data: { labels: [], datasets: [] },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: true,
+                        plugins: {
+                            legend: {
+                                position: 'bottom',
+                                labels: {
+                                    padding: 15,
+                                    font: { size: 12 }
+                                }
+                            }
+                        }
+                    }
+                });
+            });
+
+            updateCharts();
+        }
+
+        function setupFilterListener() {
+            document.getElementById('statisticsMonth').addEventListener('change', updateCharts);
+        }
+
+        function updateCharts() {
+            updateBalanceTrendChart();
+            updateIncomeExpenseChart();
+            updateExpenseDistributionChart();
+            updateIncomeDistributionChart();
+            updateSummaryStatistics();
+        }
+
+        function updateBalanceTrendChart() {
+            const data = [];
+            const labels = [];
+            const now = new Date();
+            const currentYear = now.getFullYear();
+
+            for (let i = 11; i >= 0; i--) {
+                const date = new Date(currentYear, now.getMonth() - i, 1);
+                const monthName = date.toLocaleDateString('id-ID', { month: 'short', year: '2-digit' });
+                labels.push(monthName);
+
+                const monthTransactions = allTransactions.filter(t => {
+                    const tDate = new Date(t.date);
+                    return tDate.getMonth() === date.getMonth() && tDate.getFullYear() === date.getFullYear();
+                });
+
+                const income = monthTransactions.filter(t => t.type === 'income').reduce((sum, t) => sum + t.amount, 0);
+                const expenses = monthTransactions.filter(t => t.type === 'expense').reduce((sum, t) => sum + t.amount, 0);
+                data.push(income - expenses);
+            }
+
+            charts.balanceTrendChart.data = {
+                labels: labels,
+                datasets: [{
+                    label: 'Saldo',
+                    data: data,
+                    borderColor: '#9B88E8',
+                    backgroundColor: 'rgba(155, 136, 232, 0.1)',
+                    tension: 0.4,
+                    fill: true,
+                    pointBackgroundColor: '#9B88E8',
+                    pointBorderColor: '#fff',
+                    pointRadius: 5,
+                    pointHoverRadius: 7
+                }]
+            };
+            charts.balanceTrendChart.update('active');
+        }
+
+        function updateIncomeExpenseChart() {
+            const monthValue = document.getElementById('statisticsMonth').value;
+            const [year, month] = monthValue.split('-');
+            const targetMonth = parseInt(month) - 1;
+            const targetYear = parseInt(year);
+
+            const monthTransactions = allTransactions.filter(t => {
+                const tDate = new Date(t.date);
+                return tDate.getMonth() === targetMonth && tDate.getFullYear() === targetYear;
+            });
+
+            const income = monthTransactions.filter(t => t.type === 'income').reduce((sum, t) => sum + t.amount, 0);
+            const expenses = monthTransactions.filter(t => t.type === 'expense').reduce((sum, t) => sum + t.amount, 0);
+
+            charts.incomeExpenseChart.data = {
+                labels: ['Pemasukan', 'Pengeluaran'],
+                datasets: [{
+                    label: 'Rp',
+                    data: [income, expenses],
+                    backgroundColor: [
+                        'rgba(144, 238, 144, 0.7)',
+                        'rgba(255, 179, 186, 0.7)'
+                    ],
+                    borderColor: [
+                        '#90EE90',
+                        '#FFB3BA'
+                    ],
+                    borderWidth: 2
+                }]
+            };
+            charts.incomeExpenseChart.update('active');
+        }
+
+        function updateExpenseDistributionChart() {
+            const monthValue = document.getElementById('statisticsMonth').value;
+            const [year, month] = monthValue.split('-');
+            const targetMonth = parseInt(month) - 1;
+            const targetYear = parseInt(year);
+
+            const data = JSON.parse(localStorage.getItem('financeData')) || { categories: [] };
+            const expenseCategories = data.categories.filter(c => c.type === 'expense');
+
+            const monthTransactions = allTransactions.filter(t => {
+                if (t.type !== 'expense') return false;
+                const tDate = new Date(t.date);
+                return tDate.getMonth() === targetMonth && tDate.getFullYear() === targetYear;
+            });
+
+            const categoryData = expenseCategories.map(cat => {
+                const total = monthTransactions
+                    .filter(t => t.category === cat.id)
+                    .reduce((sum, t) => sum + t.amount, 0);
+                return { name: cat.name, total: total, color: cat.color };
+            }).filter(c => c.total > 0);
+
+            charts.expenseDistributionChart.data = {
+                labels: categoryData.map(c => c.name),
+                datasets: [{
+                    data: categoryData.map(c => c.total),
+                    backgroundColor: categoryData.map(c => c.color),
+                    borderWidth: 2,
+                    borderColor: '#fff'
+                }]
+            };
+            charts.expenseDistributionChart.update('active');
+        }
+
+        function updateIncomeDistributionChart() {
+            const monthValue = document.getElementById('statisticsMonth').value;
+            const [year, month] = monthValue.split('-');
+            const targetMonth = parseInt(month) - 1;
+            const targetYear = parseInt(year);
+
+            const data = JSON.parse(localStorage.getItem('financeData')) || { categories: [] };
+            const incomeCategories = data.categories.filter(c => c.type === 'income');
+
+            const monthTransactions = allTransactions.filter(t => {
+                if (t.type !== 'income') return false;
+                const tDate = new Date(t.date);
+                return tDate.getMonth() === targetMonth && tDate.getFullYear() === targetYear;
+            });
+
+            const categoryData = incomeCategories.map(cat => {
+                const total = monthTransactions
+                    .filter(t => t.category === cat.id)
+                    .reduce((sum, t) => sum + t.amount, 0);
+                return { name: cat.name, total: total, color: cat.color };
+            }).filter(c => c.total > 0);
+
+            charts.incomeDistributionChart.data = {
+                labels: categoryData.map(c => c.name),
+                datasets: [{
+                    data: categoryData.map(c => c.total),
+                    backgroundColor: categoryData.map(c => c.color),
+                    borderWidth: 2,
+                    borderColor: '#fff'
+                }]
+            };
+            charts.incomeDistributionChart.update('active');
+        }
+
+        function updateSummaryStatistics() {
+            const monthValue = document.getElementById('statisticsMonth').value;
+            const [year, month] = monthValue.split('-');
+            const targetMonth = parseInt(month) - 1;
+            const targetYear = parseInt(year);
+
+            const monthTransactions = allTransactions.filter(t => {
+                const tDate = new Date(t.date);
+                return tDate.getMonth() === targetMonth && tDate.getFullYear() === targetYear;
+            });
+
+            const income = monthTransactions.filter(t => t.type === 'income').reduce((sum, t) => sum + t.amount, 0);
+            const expenses = monthTransactions.filter(t => t.type === 'expense').reduce((sum, t) => sum + t.amount, 0);
+            const balance = income - expenses;
+            const savingsRate = income > 0 ? Math.round((balance / income) * 100) : 0;
+
+            const container = document.getElementById('summaryGrid');
+            container.innerHTML = `
+                <div class="summary-card">
+                    <h4>Total Pemasukan</h4>
+                    <p class="summary-value">Rp ${income.toLocaleString('id-ID')}</p>
+                </div>
+                <div class="summary-card">
+                    <h4>Total Pengeluaran</h4>
+                    <p class="summary-value">Rp ${expenses.toLocaleString('id-ID')}</p>
+                </div>
+                <div class="summary-card">
+                    <h4>Saldo Bulan</h4>
+                    <p class="summary-value ${balance >= 0 ? 'positive' : 'negative'}">
+                        Rp ${balance.toLocaleString('id-ID')}
+                    </p>
+                </div>
+                <div class="summary-card">
+                    <h4>Tingkat Tabungan</h4>
+                    <p class="summary-value">${savingsRate}%</p>
+                </div>
+            `;
+        }
+    </script>
+    
+    <script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js')
+        .then(reg => console.log('Service Worker terdaftar!'))
+        .catch(err => console.log('Gagal mendaftarkan SW:', err));
+    });
+  }
+</script>
+
+    
+</body>
+</html>

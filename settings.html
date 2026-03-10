@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pengaturan - Manajemen Keuangan</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <div class="header-left">
+                    <h1 class="app-title">💰 Keuangan Saya</h1>
+                    <p class="app-subtitle">Pengaturan & Preferensi</p>
+                </div>
+                <button class="theme-toggle" id="themeToggle" title="Toggle Dark Mode">
+                    <i class="fas fa-moon"></i>
+                </button>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Display Settings -->
+            <section class="settings-section">
+                <h2>Tampilan & Preferensi</h2>
+                <div class="settings-group">
+                    <div class="setting-item">
+                        <div class="setting-info">
+                            <h3>Mode Gelap</h3>
+                            <p>Aktifkan mode gelap untuk kenyamanan mata</p>
+                        </div>
+                        <div class="setting-control">
+                            <label class="toggle-switch">
+                                <input type="checkbox" id="darkModeToggle">
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Savings Target -->
+            <section class="settings-section">
+                <h2>Target Tabungan</h2>
+                <div class="settings-group">
+                    <div class="setting-item">
+                        <div class="setting-info">
+                            <h3>Target Tabungan Bulanan</h3>
+                            <p>Tetapkan target tabungan untuk memantau kemajuan</p>
+                        </div>
+                    </div>
+                    <form id="savingsTargetForm" class="form">
+                        <div class="form-group">
+                            <label for="savingsTarget">Target Tabungan (Rp)</label>
+                            <div class="amount-input-wrapper">
+                                <span class="currency-prefix">Rp</span>
+                                <input type="number" id="savingsTarget" placeholder="10000000" min="0" required>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save"></i> Simpan Target
+                        </button>
+                    </form>
+                </div>
+            </section>
+
+            <!-- Categories Management -->
+            <section class="settings-section">
+                <h2>Kelola Kategori</h2>
+                <div class="settings-group">
+                    <h3>Kategori Pengeluaran</h3>
+                    <div class="categories-list" id="expenseCategories"></div>
+                    
+                    <h3 style="margin-top: 30px;">Kategori Pemasukan</h3>
+                    <div class="categories-list" id="incomeCategories"></div>
+
+                    <div class="add-category-form" id="addCategoryForm" style="margin-top: 30px;">
+                        <h4>Tambah Kategori Baru</h4>
+                        <form id="newCategoryForm" class="form">
+                            <div class="form-group">
+                                <label for="categoryName">Nama Kategori</label>
+                                <input type="text" id="categoryName" placeholder="Contoh: Hobi" required>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="categoryType">Tipe</label>
+                                <select id="categoryType" required>
+                                    <option value="">Pilih Tipe</option>
+                                    <option value="expense">Pengeluaran</option>
+                                    <option value="income">Pemasukan</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="categoryIcon">Emoji/Icon</label>
+                                <input type="text" id="categoryIcon" placeholder="🎮" required>
+                            </div>
+
+                            <div class="form-group" id="budgetField" style="display: none;">
+                                <label for="categoryBudget">Budget Bulanan (Rp)</label>
+                                <div class="amount-input-wrapper">
+                                    <span class="currency-prefix">Rp</span>
+                                    <input type="number" id="categoryBudget" placeholder="0" min="0">
+                                </div>
+                            </div>
+
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-plus"></i> Tambah Kategori
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Data Management -->
+            <section class="settings-section">
+                <h2>Manajemen Data</h2>
+                <div class="settings-group">
+                    <div class="setting-item">
+                        <div class="setting-info">
+                            <h3>Export Data</h3>
+                            <p>Unduh semua data Anda dalam format Excel</p>
+                        </div>
+                        <button id="exportBtn" class="btn btn-secondary">
+                            <i class="fas fa-download"></i> Export to Excel
+                        </button>
+                    </div>
+
+                    <div class="setting-item danger-zone">
+                        <div class="setting-info">
+                            <h3>Reset Semua Data</h3>
+                            <p style="color: #ff4444;">Aksi ini tidak dapat dikembalikan. Semua transaksi akan dihapus.</p>
+                        </div>
+                        <button id="resetBtn" class="btn btn-danger">
+                            <i class="fas fa-trash"></i> Reset Data
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- About -->
+            <section class="settings-section">
+                <h2>Tentang Aplikasi</h2>
+                <div class="settings-group">
+                    <p><strong>Nama:</strong> Manajemen Keuangan Personal</p>
+                    <p><strong>Versi:</strong> 1.0.0</p>
+                    <p><strong>ID Aplikasi:</strong> financeapp01</p>
+                    <p style="margin-top: 20px; color: var(--text-secondary); font-size: 0.9rem;">
+                        Aplikasi ini dirancang untuk membantu Anda mengelola keuangan pribadi dengan mudah dan efisien.
+                    </p>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Bottom Navigation -->
+    <nav class="bottom-nav">
+        <a href="index.html" class="nav-item" data-page="dashboard">
+            <i class="fas fa-home"></i>
+            <span>Dashboard</span>
+        </a>
+        <a href="income.html" class="nav-item" data-page="income">
+            <i class="fas fa-arrow-down"></i>
+            <span>Pemasukan</span>
+        </a>
+        <a href="expenses.html" class="nav-item" data-page="expenses">
+            <i class="fas fa-arrow-up"></i>
+            <span>Pengeluaran</span>
+        </a>
+        <a href="statistics.html" class="nav-item" data-page="statistics">
+            <i class="fas fa-chart-bar"></i>
+            <span>Statistik</span>
+        </a>
+        <a href="settings.html" class="nav-item active" data-page="settings">
+            <i class="fas fa-cog"></i>
+            <span>Pengaturan</span>
+        </a>
+    </nav>
+
+    <!-- Notification Container -->
+    <div class="notification-container"></div>
+
+    <!-- Confirmation Modal -->
+    <div class="modal" id="confirmModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Konfirmasi</h3>
+                <button class="modal-close">&times;</button>
+            </div>
+            <p id="confirmMessage">Apakah Anda yakin?</p>
+            <div class="modal-footer">
+                <button class="btn btn-primary" id="confirmYes">Ya, Lanjutkan</button>
+                <button class="btn btn-secondary" id="confirmNo">Batal</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.min.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeSettings();
+            setupFormListeners();
+        });
+
+        function initializeSettings() {
+            loadDarkModeSetting();
+            loadSavingsTarget();
+            displayCategories();
+        }
+
+        function loadDarkModeSetting() {
+            const isDarkMode = document.documentElement.getAttribute('data-theme') === 'dark';
+            document.getElementById('darkModeToggle').checked = isDarkMode;
+        }
+
+        function loadSavingsTarget() {
+            const data = JSON.parse(localStorage.getItem('financeData')) || { settings: {} };
+            document.getElementById('savingsTarget').value = data.settings?.savingsTarget || 10000000;
+        }
+
+        function setupFormListeners() {
+            // Dark mode toggle
+            document.getElementById('darkModeToggle').addEventListener('change', function() {
+                const theme = this.checked ? 'dark' : 'light';
+                document.documentElement.setAttribute('data-theme', theme);
+                localStorage.setItem('theme', theme);
+            });
+
+            // Savings target form
+            document.getElementById('savingsTargetForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                const target = parseInt(document.getElementById('savingsTarget').value);
+                const data = JSON.parse(localStorage.getItem('financeData')) || { settings: {} };
+                data.settings.savingsTarget = target;
+                localStorage.setItem('financeData', JSON.stringify(data));
+                showNotification('Target tabungan berhasil diperbarui', 'success');
+            });
+
+            // Category type change
+            document.getElementById('categoryType').addEventListener('change', function() {
+                const budgetField = document.getElementById('budgetField');
+                budgetField.style.display = this.value === 'expense' ? 'block' : 'none';
+            });
+
+            // New category form
+            document.getElementById('newCategoryForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                addNewCategory();
+            });
+
+            // Export button
+            document.getElementById('exportBtn').addEventListener('click', exportToExcel);
+
+            // Reset button
+            document.getElementById('resetBtn').addEventListener('click', function() {
+                showConfirmModal(
+                    'Apakah Anda YAKIN ingin mereset SEMUA data? Aksi ini tidak dapat dikembalikan.',
+                    () => resetAllData()
+                );
+            });
+
+            // Modal close
+            document.querySelector('.modal-close').addEventListener('click', closeModal);
+            document.getElementById('confirmNo').addEventListener('click', closeModal);
+        }
+
+        function displayCategories() {
+            const data = JSON.parse(localStorage.getItem('financeData')) || { categories: [] };
+            
+            const expenseContainer = document.getElementById('expenseCategories');
+            const incomeContainer = document.getElementById('incomeCategories');
+
+            const expenseCategories = data.categories.filter(c => c.type === 'expense');
+            const incomeCategories = data.categories.filter(c => c.type === 'income');
+
+            expenseContainer.innerHTML = expenseCategories.map(cat => `
+                <div class="category-item">
+                    <span class="category-display">${cat.icon} ${cat.name}</span>
+                    <div class="category-details">
+                        <span class="budget-badge">Budget: Rp ${(cat.budget || 0).toLocaleString('id-ID')}</span>
+                        <button class="btn-action delete-btn" onclick="deleteCategory('${cat.id}')">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+
+            incomeContainer.innerHTML = incomeCategories.map(cat => `
+                <div class="category-item">
+                    <span class="category-display">${cat.icon} ${cat.name}</span>
+                    <button class="btn-action delete-btn" onclick="deleteCategory('${cat.id}')">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        function addNewCategory() {
+            const name = document.getElementById('categoryName').value;
+            const type = document.getElementById('categoryType').value;
+            const icon = document.getElementById('categoryIcon').value;
+            const budget = type === 'expense' ? parseInt(document.getElementById('categoryBudget').value) || 0 : 0;
+
+            if (!name || !type || !icon) {
+                showNotification('Harap isi semua field', 'error');
+                return;
+            }
+
+            const data = JSON.parse(localStorage.getItem('financeData')) || { categories: [] };
+            
+            const newCategory = {
+                id: name.toLowerCase().replace(/\s+/g, '-') + '-' + Date.now(),
+                name,
+                type,
+                icon,
+                budget,
+                color: generateRandomColor()
+            };
+
+            data.categories.push(newCategory);
+            localStorage.setItem('financeData', JSON.stringify(data));
+
+            showNotification('Kategori berhasil ditambahkan', 'success');
+            document.getElementById('newCategoryForm').reset();
+            displayCategories();
+        }
+
+        function deleteCategory(id) {
+            if (!confirm('Hapus kategori ini? Transaksi dengan kategori ini akan tetap tersimpan.')) return;
+
+            const data = JSON.parse(localStorage.getItem('financeData')) || { categories: [] };
+            data.categories = data.categories.filter(c => c.id !== id);
+            localStorage.setItem('financeData', JSON.stringify(data));
+
+            showNotification('Kategori berhasil dihapus', 'success');
+            displayCategories();
+        }
+
+        function exportToExcel() {
+            const data = JSON.parse(localStorage.getItem('financeData')) || { transactions: [] };
+            
+            const transactions = data.transactions.map(t => ({
+                'Tanggal': new Date(t.date).toLocaleDateString('id-ID'),
+                'Tipe': t.type === 'income' ? 'Pemasukan' : 'Pengeluaran',
+                'Kategori': t.category,
+                'Deskripsi': t.description,
+                'Jumlah': t.amount
+            }));
+
+            const ws = XLSX.utils.json_to_sheet(transactions);
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, 'Transaksi');
+            
+            const fileName = `Keuangan_${new Date().toISOString().split('T')[0]}.xlsx`;
+            XLSX.writeFile(wb, fileName);
+
+            showNotification('Data berhasil diexport', 'success');
+        }
+
+        function resetAllData() {
+            const defaultData = {
+                appVersion: '1.0.0',
+                transactions: [],
+                categories: [
+                    { id: 'food', name: 'Makanan & Minuman', type: 'expense', icon: '🍽️', budget: 500000, color: '#FFB3BA' },
+                    { id: 'transport', name: 'Transportasi', type: 'expense', icon: '🚗', budget: 300000, color: '#BAFFC9' },
+                    { id: 'entertainment', name: 'Hiburan', type: 'expense', icon: '🎬', budget: 200000, color: '#BAE1FF' },
+                    { id: 'utilities', name: 'Tagihan & Listrik', type: 'expense', icon: '💡', budget: 400000, color: '#FFFFBA' },
+                    { id: 'health', name: 'Kesehatan', type: 'expense', icon: '⚕️', budget: 250000, color: '#FFD9BA' },
+                    { id: 'shopping', name: 'Belanja', type: 'expense', icon: '🛍️', budget: 300000, color: '#E0BBE4' },
+                    { id: 'salary', name: 'Gaji', type: 'income', icon: '💰', color: '#90EE90' },
+                    { id: 'freelance', name: 'Freelance', type: 'income', icon: '💻', color: '#87CEEB' },
+                    { id: 'investment', name: 'Investasi', type: 'income', icon: '📈', color: '#FFD700' }
+                ],
+                settings: {
+                    darkMode: false,
+                    currency: 'IDR',
+                    savingsTarget: 10000000,
+                    dateFormat: 'DD/MM/YYYY'
+                }
+            };
+
+            localStorage.setItem('financeData', JSON.stringify(defaultData));
+            closeModal();
+            showNotification('Semua data berhasil direset', 'success');
+            setTimeout(() => window.location.href = 'index.html', 1500);
+        }
+
+        function generateRandomColor() {
+            const colors = ['#FFB3BA', '#BAFFC9', '#BAE1FF', '#FFFFBA', '#FFD9BA', '#E0BBE4'];
+            return colors[Math.floor(Math.random() * colors.length)];
+        }
+
+        function showConfirmModal(message, onConfirm) {
+            document.getElementById('confirmMessage').textContent = message;
+            document.getElementById('confirmYes').onclick = onConfirm;
+            document.getElementById('confirmModal').classList.add('active');
+        }
+
+        function closeModal() {
+            document.querySelectorAll('.modal').forEach(modal => {
+                modal.classList.remove('active');
+            });
+        }
+
+        function showNotification(message, type = 'info') {
+            const container = document.querySelector('.notification-container');
+            const notification = document.createElement('div');
+            notification.className = `notification ${type}`;
+            notification.innerHTML = `
+                <i class="fas fa-${type === 'success' ? 'check-circle' : 'exclamation-circle'}"></i>
+                <span>${message}</span>
+            `;
+            container.appendChild(notification);
+
+            setTimeout(() => notification.remove(), 3000);
+        }
+    </script>
+    
+    <script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js')
+        .then(reg => console.log('Service Worker terdaftar!'))
+        .catch(err => console.log('Gagal mendaftarkan SW:', err));
+    });
+  }
+</script>
+
+    
+</body>
+</html>

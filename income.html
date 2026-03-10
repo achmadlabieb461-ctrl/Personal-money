@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pemasukan - Manajemen Keuangan</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <div class="header-left">
+                    <h1 class="app-title">💰 Keuangan Saya</h1>
+                    <p class="app-subtitle">Kelola Pemasukan</p>
+                </div>
+                <button class="theme-toggle" id="themeToggle" title="Toggle Dark Mode">
+                    <i class="fas fa-moon"></i>
+                </button>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Form Section -->
+            <section class="form-section">
+                <div class="form-card">
+                    <h2 class="form-title">Tambah Pemasukan Baru</h2>
+                    
+                    <form id="incomeForm" class="form">
+                        <!-- Date Input -->
+                        <div class="form-group">
+                            <label for="incomeDate">Tanggal</label>
+                            <input type="date" id="incomeDate" required>
+                        </div>
+
+                        <!-- Category Select -->
+                        <div class="form-group">
+                            <label for="incomeCategory">Kategori</label>
+                            <select id="incomeCategory" required>
+                                <option value="">Pilih Kategori</option>
+                            </select>
+                        </div>
+
+                        <!-- Description -->
+                        <div class="form-group">
+                            <label for="incomeDescription">Deskripsi</label>
+                            <input type="text" id="incomeDescription" placeholder="Contoh: Gaji Bulan Februari" required>
+                        </div>
+
+                        <!-- Amount -->
+                        <div class="form-group">
+                            <label for="incomeAmount">Jumlah (Rp)</label>
+                            <div class="amount-input-wrapper">
+                                <span class="currency-prefix">Rp</span>
+                                <input type="number" id="incomeAmount" placeholder="0" min="0" required>
+                            </div>
+                            <small class="formatted-display" id="amountDisplay">Rp 0</small>
+                        </div>
+
+                        <!-- Submit Button -->
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-plus"></i> Tambah Pemasukan
+                        </button>
+                    </form>
+                </div>
+            </section>
+
+            <!-- Income List Section -->
+            <section class="list-section">
+                <div class="section-header">
+                    <h2>Daftar Pemasukan</h2>
+                    <div class="filter-controls">
+                        <input type="month" id="incomeFilter" class="filter-input" title="Filter berdasarkan bulan">
+                    </div>
+                </div>
+
+                <!-- Summary Stats -->
+                <div class="summary-stats">
+                    <div class="stat">
+                        <p class="stat-label">Total Bulan Ini</p>
+                        <p class="stat-value" id="monthlyIncomeTotal">Rp 0</p>
+                    </div>
+                    <div class="stat">
+                        <p class="stat-label">Jumlah Transaksi</p>
+                        <p class="stat-value" id="incomeCount">0</p>
+                    </div>
+                </div>
+
+                <!-- Income List -->
+                <div class="items-list" id="incomeList">
+                    <div class="empty-state">
+                        <i class="fas fa-inbox"></i>
+                        <p>Belum ada pemasukan</p>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Bottom Navigation -->
+    <nav class="bottom-nav">
+        <a href="index.html" class="nav-item" data-page="dashboard">
+            <i class="fas fa-home"></i>
+            <span>Dashboard</span>
+        </a>
+        <a href="income.html" class="nav-item active" data-page="income">
+            <i class="fas fa-arrow-down"></i>
+            <span>Pemasukan</span>
+        </a>
+        <a href="expenses.html" class="nav-item" data-page="expenses">
+            <i class="fas fa-arrow-up"></i>
+            <span>Pengeluaran</span>
+        </a>
+        <a href="statistics.html" class="nav-item" data-page="statistics">
+            <i class="fas fa-chart-bar"></i>
+            <span>Statistik</span>
+        </a>
+        <a href="settings.html" class="nav-item" data-page="settings">
+            <i class="fas fa-cog"></i>
+            <span>Pengaturan</span>
+        </a>
+    </nav>
+
+    <!-- Notification Container -->
+    <div class="notification-container"></div>
+
+    <!-- Edit Modal -->
+    <div class="modal" id="editModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Edit Pemasukan</h3>
+                <button class="modal-close">&times;</button>
+            </div>
+            <form id="editForm" class="form">
+                <input type="hidden" id="editId">
+                
+                <div class="form-group">
+                    <label for="editDate">Tanggal</label>
+                    <input type="date" id="editDate" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="editCategory">Kategori</label>
+                    <select id="editCategory" required></select>
+                </div>
+
+                <div class="form-group">
+                    <label for="editDescription">Deskripsi</label>
+                    <input type="text" id="editDescription" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="editAmount">Jumlah (Rp)</label>
+                    <div class="amount-input-wrapper">
+                        <span class="currency-prefix">Rp</span>
+                        <input type="number" id="editAmount" min="0" required>
+                    </div>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-primary">Simpan Perubahan</button>
+                    <button type="button" class="btn btn-secondary" data-action="close-modal">Batal</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+    <script>
+        let allIncomes = [];
+
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeIncome();
+            loadIncomeCategories();
+            setDefaultDate();
+            setupFormListeners();
+        });
+
+        function initializeIncome() {
+            loadIncomes();
+            setupFilterListener();
+        }
+
+        function setDefaultDate() {
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('incomeDate').value = today;
+        }
+
+        function loadIncomeCategories() {
+            const data = JSON.parse(localStorage.getItem('financeData')) || { categories: [] };
+            const incomeCategories = data.categories.filter(c => c.type === 'income');
+            
+            const selects = [document.getElementById('incomeCategory'), document.getElementById('editCategory')];
+            
+            selects.forEach(select => {
+                select.innerHTML = '<option value="">Pilih Kategori</option>';
+                incomeCategories.forEach(cat => {
+                    const option = document.createElement('option');
+                    option.value = cat.id;
+                    option.textContent = `${cat.icon} ${cat.name}`;
+                    select.appendChild(option);
+                });
+            });
+        }
+
+        function setupFormListeners() {
+            // Amount formatter
+            document.getElementById('incomeAmount').addEventListener('input', function() {
+                const display = document.getElementById('amountDisplay');
+                display.textContent = 'Rp ' + parseInt(this.value || 0).toLocaleString('id-ID');
+            });
+
+            // Form submission
+            document.getElementById('incomeForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                addIncome();
+            });
+
+            // Edit form
+            document.getElementById('editForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                updateIncome();
+            });
+
+            // Modal close
+            document.querySelectorAll('[data-action="close-modal"]').forEach(btn => {
+                btn.addEventListener('click', closeModal);
+            });
+
+            document.querySelector('.modal-close').addEventListener('click', closeModal);
+        }
+
+        function addIncome() {
+            const date = document.getElementById('incomeDate').value;
+            const category = document.getElementById('incomeCategory').value;
+            const description = document.getElementById('incomeDescription').value;
+            const amount = parseInt(document.getElementById('incomeAmount').value);
+
+            if (!date || !category || !description || !amount) {
+                showNotification('Harap isi semua field', 'error');
+                return;
+            }
+
+            const data = JSON.parse(localStorage.getItem('financeData')) || { transactions: [] };
+            
+            const newIncome = {
+                id: Date.now(),
+                date,
+                category,
+                description,
+                amount,
+                type: 'income'
+            };
+
+            data.transactions.push(newIncome);
+            localStorage.setItem('financeData', JSON.stringify(data));
+
+            showNotification('Pemasukan berhasil ditambahkan', 'success');
+            document.getElementById('incomeForm').reset();
+            setDefaultDate();
+            loadIncomes();
+        }
+
+        function loadIncomes() {
+            const data = JSON.parse(localStorage.getItem('financeData')) || { transactions: [] };
+            allIncomes = data.transactions.filter(t => t.type === 'income');
+            displayIncomes(allIncomes);
+            updateStats(allIncomes);
+        }
+
+        function displayIncomes(incomes) {
+            const container = document.getElementById('incomeList');
+            
+            if (incomes.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-inbox"></i>
+                        <p>Belum ada pemasukan</p>
+                    </div>
+                `;
+                return;
+            }
+
+            const sorted = [...incomes].sort((a, b) => new Date(b.date) - new Date(a.date));
+
+            container.innerHTML = sorted.map(income => {
+                const date = new Date(income.date);
+                const data = JSON.parse(localStorage.getItem('financeData')) || { categories: [] };
+                const category = data.categories.find(c => c.id === income.category);
+
+                return `
+                    <div class="item-card income-item">
+                        <div class="item-header">
+                            <div class="item-info">
+                                <span class="item-category">${category ? category.icon : '💰'} ${income.category}</span>
+                                <p class="item-description">${income.description}</p>
+                            </div>
+                            <div class="item-actions">
+                                <button class="btn-action edit-btn" onclick="openEditModal('${income.id}')">
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                                <button class="btn-action delete-btn" onclick="deleteIncome('${income.id}')">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="item-footer">
+                            <span class="item-date">${date.toLocaleDateString('id-ID')}</span>
+                            <span class="item-amount income">+Rp ${income.amount.toLocaleString('id-ID')}</span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function updateStats(incomes) {
+            const now = new Date();
+            const currentMonth = incomes.filter(i => {
+                const iDate = new Date(i.date);
+                return iDate.getMonth() === now.getMonth() && iDate.getFullYear() === now.getFullYear();
+            });
+
+            const total = currentMonth.reduce((sum, i) => sum + i.amount, 0);
+            document.getElementById('monthlyIncomeTotal').textContent = 'Rp ' + total.toLocaleString('id-ID');
+            document.getElementById('incomeCount').textContent = currentMonth.length;
+        }
+
+        function setupFilterListener() {
+            document.getElementById('incomeFilter').addEventListener('change', function(e) {
+                if (!e.target.value) {
+                    displayIncomes(allIncomes);
+                    return;
+                }
+
+                const [year, month] = e.target.value.split('-');
+                const filtered = allIncomes.filter(i => {
+                    const date = new Date(i.date);
+                    return date.getFullYear() == year && (date.getMonth() + 1) == month;
+                });
+                displayIncomes(filtered);
+            });
+        }
+
+        function openEditModal(id) {
+            const income = allIncomes.find(i => i.id == id);
+            if (!income) return;
+
+            document.getElementById('editId').value = income.id;
+            document.getElementById('editDate').value = income.date;
+            document.getElementById('editCategory').value = income.category;
+            document.getElementById('editDescription').value = income.description;
+            document.getElementById('editAmount').value = income.amount;
+
+            document.getElementById('editModal').classList.add('active');
+        }
+
+        function updateIncome() {
+            const id = document.getElementById('editId').value;
+            const data = JSON.parse(localStorage.getItem('financeData')) || { transactions: [] };
+            
+            const index = data.transactions.findIndex(t => t.id == id);
+            if (index === -1) return;
+
+            data.transactions[index] = {
+                ...data.transactions[index],
+                date: document.getElementById('editDate').value,
+                category: document.getElementById('editCategory').value,
+                description: document.getElementById('editDescription').value,
+                amount: parseInt(document.getElementById('editAmount').value)
+            };
+
+            localStorage.setItem('financeData', JSON.stringify(data));
+            showNotification('Pemasukan berhasil diperbarui', 'success');
+            closeModal();
+            loadIncomes();
+        }
+
+        function deleteIncome(id) {
+            if (!confirm('Apakah Anda yakin ingin menghapus pemasukan ini?')) return;
+
+            const data = JSON.parse(localStorage.getItem('financeData')) || { transactions: [] };
+            data.transactions = data.transactions.filter(t => t.id != id);
+            localStorage.setItem('financeData', JSON.stringify(data));
+
+            showNotification('Pemasukan berhasil dihapus', 'success');
+            loadIncomes();
+        }
+
+        function closeModal() {
+            document.getElementById('editModal').classList.remove('active');
+        }
+
+        function showNotification(message, type = 'info') {
+            const container = document.querySelector('.notification-container');
+            const notification = document.createElement('div');
+            notification.className = `notification ${type}`;
+            notification.innerHTML = `
+                <i class="fas fa-${type === 'success' ? 'check-circle' : type === 'error' ? 'exclamation-circle' : 'info-circle'}"></i>
+                <span>${message}</span>
+            `;
+            container.appendChild(notification);
+
+            setTimeout(() => notification.remove(), 3000);
+        }
+    </script>
+    
+    <script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js')
+        .then(reg => console.log('Service Worker terdaftar!'))
+        .catch(err => console.log('Gagal mendaftarkan SW:', err));
+    });
+  }
+</script>
+
+    
+</body>
+</html>
